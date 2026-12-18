@@ -15,13 +15,13 @@ POST one JSON object per request to STRATA_SYNC_URL with these headers, substitu
 
 Examples of the three separate request bodies
 
-    {"type":"stock","id":"variant-17:main","version":1,"data":{"sku":"TS-17","name":"Blue tee","location":"main","quantity":12}}
+    {"type":"stock","id":"variant-17:main","version":1,"data":{"sku":"TS-17","name":"Blue tee","imageUrl":"https://shop.example.com/images/blue-tee.jpg","location":"main","quantity":12}}
     {"type":"order","id":"order-81","version":1,"data":{"createdAt":"2026-12-18T09:00:00Z","status":"paid","customerId":"customer-9","currency":"INR","totalMinor":199900,"items":[{"sku":"TS-17","quantity":2,"unitMinor":99950}]}}
     {"type":"customer","id":"customer-9","version":1,"data":{"createdAt":"2026-12-18T08:55:00Z"}}
 
 Use exactly these field names and no extras. Keep each request below 256 KiB. All strings are nonempty and at most 256 characters. IDs are stable strings unique within a store and type. Use UTC ISO 8601 timestamps ending in Z. All numbers must be JSON safe integers. Each request replaces the full record. Increment version strictly per type and ID starting at 1 for every new state. Persist it across restarts. Never reuse a version for different content. Avoid timestamps as version counters.
 
-- stock — absolute available quantity per variant and location, including zero. Name and location are optional. Use a stable fallback SKU when missing. Send zero for retired items. Handle checkout, cancellations, returns, restocks, manual edits and imports.
+- stock — absolute available quantity per variant and location, including zero. Name, location and imageUrl are optional. Include data.imageUrl on every stock snapshot when available. Prefer the variant image, then the primary product image. Resolve relative paths to stable public HTTPS URLs (maximum 2048 characters, no credentials). Omit the field if unavailable. Sync image changes even when quantity stays the same. For existing inventory, resend every current stock record with the same ID and a higher version after deploying the updated ERP. Use a stable fallback SKU when missing. Send zero for retired items. Handle checkout, cancellations, returns, restocks, manual edits and imports.
 - order — send on creation and every change, including cancellation, refunds and fulfillment. Include current status, creation time, three-letter uppercase currency, nonnegative total and unit prices in currency minor units, and full items array with positive quantities. Omit customerId for guest orders. Use decimal-safe money conversion.
 - customer — send after successful account creation across all signup flows. Send only ID, version and creation time by default. The receiver allows optional name and email only if specifically approved by the owner. Never send credentials, password hashes, payment details, addresses, session tokens or entire database rows. Customer records do not create ERP logins.
 

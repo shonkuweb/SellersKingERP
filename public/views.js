@@ -89,6 +89,34 @@ const openView=(()=>{
     node.onchange=()=>{onchange(node.value);state.page=1;load()}
     return node
   }
+  function productCell(product){
+    const name=product.name||product.sku
+    const fallback=icon(2)
+    fallback.title='No product image available'
+    const cell=block('line product',fallback,el('span',name))
+    if(!product.imageUrl) return cell
+    const image=el('img')
+    image.alt=name
+    image.loading='lazy'
+    image.referrerPolicy='no-referrer'
+    const thumb=action('',()=>{
+      const modal=el('dialog',null,'photo')
+      modal.ariaLabel=name
+      const full=image.cloneNode()
+      full.loading='eager'
+      full.onerror=()=>full.replaceWith(el('p','Image unavailable'))
+      modal.append(block('line between',el('b',name),action('Close',()=>modal.close())),full)
+      modal.onclose=()=>modal.remove()
+      document.body.append(modal)
+      modal.showModal()
+    })
+    thumb.ariaLabel='Enlarge image of '+name
+    thumb.append(image)
+    image.onerror=()=>thumb.replaceWith(fallback)
+    fallback.replaceWith(thumb)
+    image.src=product.imageUrl
+    return cell
+  }
   function table(rows,inventory=false){
     const grid=el('table')
     const head=grid.createTHead().insertRow()
@@ -102,7 +130,7 @@ const openView=(()=>{
       const badge=el('span',status,'badge '+tone)
       const items=el('div',null,'lines')
       if(!inventory) for(const item of r.items) items.append(el('div',item.quantity+' × '+item.sku))
-      const values=inventory?[r.name||r.sku,r.sku,r.store,r.location||'—',count(r.quantity),badge]:
+      const values=inventory?[productCell(r),r.sku,r.store,r.location||'—',count(r.quantity),badge]:
         [r.id,date(r.createdAt,true),r.store,r.items.length?items:'—',r.customerId||'—',badge,money(r.totalMinor,r.currency)]
       values.forEach(value=>row.insertCell().append(value))
     }
@@ -181,7 +209,7 @@ const openView=(()=>{
       $('#results').replaceChildren(action('Try again',()=>load()))
     }finally{
       if(id===requestId)timer=setTimeout(()=>{
-        if(document.hidden||$('dialog').open||$('#results :focus')||$('section select:focus')){timer=setTimeout(()=>load(),15000);return}
+        if(document.hidden||$('dialog[open]')||$('#results :focus')||$('section select:focus')){timer=setTimeout(()=>load(),15000);return}
         load()
       },30000)
     }

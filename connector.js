@@ -6,13 +6,22 @@ const only = (obj,keys) => obj && typeof obj==='object' && !Array.isArray(obj) &
   Object.keys(obj).every(key=>keys.includes(key))
 const optional = value => value===undefined || str(value)
 
+function validImage(value){
+  if(value===undefined) return true
+  if(typeof value!=='string'||value.length>2048||!/^https:\/\//i.test(value)) return false
+  try{
+    const url=new URL(value)
+    return url.protocol==='https:' && !url.username && !url.password
+  }catch{return false}
+}
+
 function valid(event){
   if(!only(event,['type','id','version','data']) || !str(event.id) || !positive(event.version)) return false
   const d=event.data
   switch(event.type){
     case 'stock':
-      return only(d,['sku','name','quantity','location']) && str(d.sku) &&
-        optional(d.name) && optional(d.location) && Number.isSafeInteger(d.quantity)
+      return only(d,['sku','name','quantity','location','imageUrl']) && str(d.sku) &&
+        optional(d.name) && optional(d.location) && validImage(d.imageUrl) && Number.isSafeInteger(d.quantity)
     case 'order':
       return only(d,['status','totalMinor','currency','customerId','createdAt','items']) &&
         str(d.status) && Number.isSafeInteger(d.totalMinor) && d.totalMinor>=0 &&

@@ -31,7 +31,7 @@ const profile = db.prepare('SELECT name,email FROM users WHERE id=?')
 const port = Number(process.env.PORT || 3000)
 const server = http.createServer(async (req,res)=>{
   res.setHeader('Cache-Control','no-store')
-  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
   const send = (status,body)=> {
     res.writeHead(status,{'Content-Type':'application/json'})
     res.end(JSON.stringify(body))

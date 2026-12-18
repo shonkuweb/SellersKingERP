@@ -141,3 +141,10 @@ section h1{font-size:28px}
 #filters{margin-top:6px}
 section .invoice{padding:58px 16px}
 }
+.product{min-width:185px;gap:14px}
+.product :is(button,.symbol){width:54px;height:54px;border-radius:10px;flex:none;background:#f4f6fa;color:#8391a7}
+.product button{cursor:zoom-in;overflow:hidden;border:1px solid #e4e9f2}
+.product button:hover{border-color:var(--blue)}
+.product img{display:block;width:100%;height:100%;object-fit:cover}
+dialog.photo{width:min(680px,94vw)}
+.photo img{display:block;margin:18px auto 0;max-width:100%;max-height:68vh;object-fit:contain}

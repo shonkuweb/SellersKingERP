@@ -25,7 +25,11 @@ server.stdout.once('data',async output=>{
  const [,east]=await request('stores',one,{name:'East'},201)
  const [,west]=await request('stores',one,{name:'West'},201)
  const push=(key,data,status)=>request('v1/sync','',data,status,key)
- const stock={type:'stock',id:'1',version:2,data:{sku:'ABC',quantity:5}}
+ const imageUrl='https://cdn.example.com/products/blue.jpg'
+ const stock={type:'stock',id:'1',version:2,data:{sku:'ABC',quantity:5,imageUrl}}
+ for(const invalid of ['javascript:alert(1)','http://example.com/photo','https://user:pass@example.com/photo','/photo.jpg']){
+   await push(east.key,{...stock,data:{...stock.data,imageUrl:invalid}},422)
+ }
  await push('',stock,401)
  await push(east.key,stock)
  await push(west.key,{...stock,data:{sku:'ABC',quantity:8}})
@@ -41,6 +45,8 @@ server.stdout.once('data',async output=>{
  assert.equal((await records(one,east)).length,3)
  const report=async(params={})=>(await request('stores/report',one,params))[1]
  const dash=await report()
+ assert.equal((await report({view:'Inventory',store:east.id})).rows[0].imageUrl,imageUrl)
+ assert.equal((await report({view:'Inventory',store:west.id})).rows[0].imageUrl,undefined)
  assert.equal(dash.stock.products,2)
  assert.equal(dash.stock.units,13)
  assert.equal(dash.customers,1)
