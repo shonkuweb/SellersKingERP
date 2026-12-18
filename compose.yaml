@@ -1,0 +1,26 @@
+name: sellers-king-erp
+services:
+  erp:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ERP_PORT:?Choose an unused loopback port}:3000"
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?Set the HTTPS origin}"
+      UV_THREADPOOL_SIZE: "2"
+    volumes:
+      - state:/state
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    cpus: 0.75
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+volumes:
+  state:

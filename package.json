@@ -1,0 +1,1 @@
+{"name":"sellers-king-erp","private":true,"scripts":{"dev":"node server.js"},"engines":{"node":">=22.13"}}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sellers King ERP</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="#285ffa"><path d="M1 25L18 16L35 25L18 34Z" opacity=".48"/><path d="M1 18L18 9L35 18L18 27Z" opacity=".78"/><path d="M1 11L18 2L35 11L18 20Z"/></svg>Sellers King <span>ERP</span></div>
+<nav hidden></nav>
+<details hidden><summary></summary><div><strong></strong><small></small><button id="stores">Store connections</button><button id="logout">Sign out</button></div></details>
+</header>
+<main hidden>
+<form>
+<h1>Welcome back</h1>
+<p id="intro">Sign in to your Sellers King ERP account.</p>
+<label hidden>Full name<div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><input name="name" autocomplete="name" placeholder="Enter your full name" maxlength="80" disabled></div></label>
+<label>Email address<div><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><input type="email" autocomplete="email" name="email" required maxlength="254" placeholder="you@company.com"></div></label>
+<label>Password<div><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg><input type="password" name="password" autocomplete="current-password" required minlength="8" maxlength="256" placeholder="Enter your password"><button id="eye" type="button" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3"/><path hidden id="slash" d="M3 3L21 21"/></svg></button></div></label>
+<p role="alert"></p>
+<button id="submit"><span>Sign in</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<footer><span>Don't have an account?</span> <button id="switch" type="button">Create account</button></footer>
+</form>
+<aside aria-hidden="true"></aside>
+</main>
+<section hidden></section>
+<dialog aria-labelledby="storeTitle">
+<button id="close">Close</button>
+<h2 id="storeTitle">Store connections</h2>
+<p>Add a separate connection for each website.</p>
+<form id="addStore"><input required placeholder="Store name" aria-label="Store name" maxlength="80"><button>Add store</button></form>
+<div id="secret" hidden><b></b><p>Save this key in your website’s server secrets. It’s shown only once.</p><input readonly aria-label="Store key"><button id="copy">Copy key</button></div>
+<div id="connections"></div>
+<button id="refresh">Refresh status</button>
+</dialog>
+</body></html>

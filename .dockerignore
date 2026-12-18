@@ -1,0 +1,6 @@
+**
+!server.js
+!connector.js
+!public/
+!public/**
+!Dockerfile
