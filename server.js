@@ -51,7 +51,7 @@ const server = http.createServer(async (req,res)=>{
     const session=db.prepare('SELECT user_id FROM sessions WHERE digest=? AND expires>?').get(key,Date.now())
     if(path==='/api/me' && req.method==='GET') return send(200,session?profile.get(session.user_id):null)
     if(path==='/api/stores' && req.method==='GET') return connector(path,req,session,null,send)
-    const sync=path==='/api/v1/sync'
+    const sync=['/api/v1/sync','/api/v1/order-changes'].includes(path)
     if(req.method!=='POST' || req.headers['content-type']?.split(';')[0]!=='application/json' ||
        (req.headers.origin && req.headers.origin!==(origin || 'http://'+req.headers.host))) return send(403,{error:'Request denied'})
     const cookie=(token,age)=>res.setHeader('Set-Cookie','sellersking='+token+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+age+(production?'; Secure':''))

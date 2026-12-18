@@ -117,6 +117,42 @@ const openView=(()=>{
     image.src=product.imageUrl
     return cell
   }
+  function orderStatus(order,badge){
+    if(state.view!=='Orders') return badge
+    const cell=block('orderStatus',badge)
+    const change=order.change
+    if(!order.active){
+      cell.append(el('small','Store disconnected'))
+      return cell
+    }
+    if(change?.state==='pending'){
+      cell.append(el('small','Awaiting website → '+change.target,'pending'))
+      return cell
+    }
+    if(change?.state==='conflict') cell.append(el('small','Website updated this order. Check the status.'))
+    if(change?.state==='rejected') cell.append(el('small','Website declined the change to '+change.target+'.'))
+    const options=order.allowedStatuses?.filter(s=>s!==order.status)
+    if(!options?.length){
+      cell.append(el('small',options?'No further changes':'Website sync is read-only'))
+      return cell
+    }
+    const picker=el('select')
+    picker.ariaLabel='Change status for order '+order.id
+    picker.add(new Option('Change status…',''))
+    for(const status of new Set(options)) picker.add(new Option(status,status))
+    picker.onchange=async()=>{
+      const status=picker.value
+      picker.value=''
+      if(!status||!confirm('Change order '+order.id+' at '+order.store+' from '+order.status+' to '+status+' in the website admin panel?'))return
+      picker.disabled=true
+      try{
+        await api('stores/order-status',{store:order.storeId,orderId:order.id,version:order.version,status})
+      }catch(error){alert(error.message)}
+      if(state.view==='Orders') load()
+    }
+    cell.append(picker)
+    return cell
+  }
   function table(rows,inventory=false){
     const grid=el('table')
     const head=grid.createTHead().insertRow()
@@ -131,7 +167,7 @@ const openView=(()=>{
       const items=el('div',null,'lines')
       if(!inventory) for(const item of r.items) items.append(el('div',item.quantity+' × '+item.sku))
       const values=inventory?[productCell(r),r.sku,r.store,r.location||'—',count(r.quantity),badge]:
-        [r.id,date(r.createdAt,true),r.store,r.items.length?items:'—',r.customerId||'—',badge,money(r.totalMinor,r.currency)]
+        [r.id,date(r.createdAt,true),r.store,r.items.length?items:'—',r.customerId||'—',orderStatus(r,badge),money(r.totalMinor,r.currency)]
       values.forEach(value=>row.insertCell().append(value))
     }
     return block('scroll',grid)
@@ -211,7 +247,7 @@ const openView=(()=>{
       if(id===requestId)timer=setTimeout(()=>{
         if(document.hidden||$('dialog[open]')||$('#results :focus')||$('section select:focus')){timer=setTimeout(()=>load(),15000);return}
         load()
-      },30000)
+      },state.view==='Orders' && document.querySelector('.orderStatus small.pending')?5000:30000)
     }
   }
   return title=>{

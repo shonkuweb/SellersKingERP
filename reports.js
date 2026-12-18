@@ -19,9 +19,13 @@ module.exports = function report(db,owner,input){
     const pages=Math.max(1,Math.ceil(total/limit))
     const page=Number.isSafeInteger(input.page)?Math.min(pages,Math.max(input.page,1)):1
     const sort=stock?"coalesce(payload->>'name',payload->>'sku') COLLATE NOCASE":"julianday(payload->>'createdAt') DESC"
-    const rows=db.prepare('SELECT s.name AS store,external_id AS id,payload'+filter+
+    const rows=db.prepare('SELECT s.id AS storeId,s.name AS store,s.token_hash IS NOT NULL AS active,external_id AS id,version,payload'+filter+
       ' ORDER BY '+sort+',r.rowid DESC LIMIT ? OFFSET ?').all(...params,limit,(page-1)*limit)
-    return {total,page,pages,rows:rows.map(({payload,...row})=>({...row,...JSON.parse(payload)}))}
+    const change=db.prepare('SELECT state,target FROM order_changes WHERE store=? AND order_id=?')
+    return {total,page,pages,rows:rows.map(({payload,...row})=>({
+      ...row,...JSON.parse(payload),change:stock?undefined:change.get(row.storeId,row.id)
+    }))}
+
   }
   if(input.view==='Inventory'||input.view==='Orders'){
     return {stores,...list(input.view==='Inventory'?'stock':'order',25)}

@@ -23,7 +23,9 @@ function valid(event){
       return only(d,['sku','name','quantity','location','imageUrl']) && str(d.sku) &&
         optional(d.name) && optional(d.location) && validImage(d.imageUrl) && Number.isSafeInteger(d.quantity)
     case 'order':
-      return only(d,['status','totalMinor','currency','customerId','createdAt','items']) &&
+      return only(d,['status','totalMinor','currency','customerId','createdAt','items','allowedStatuses']) &&
+        (d.allowedStatuses===undefined || (Array.isArray(d.allowedStatuses) &&
+          d.allowedStatuses.length<=50 && d.allowedStatuses.every(str))) &&
         str(d.status) && Number.isSafeInteger(d.totalMinor) && d.totalMinor>=0 &&
         str(d.currency) && /^[A-Z]{3}$/.test(d.currency) && optional(d.customerId) &&
         timestamp(d.createdAt) && Array.isArray(d.items) && d.items.every(item=>
@@ -49,15 +51,42 @@ module.exports = db=>{
       external_id TEXT NOT NULL, version INTEGER NOT NULL, payload TEXT NOT NULL,
       PRIMARY KEY(store,type,external_id)
     );
+    CREATE TABLE IF NOT EXISTS order_changes(
+      store INTEGER NOT NULL REFERENCES stores(id), order_id TEXT NOT NULL,
+      command TEXT NOT NULL UNIQUE, base_version INTEGER NOT NULL,
+      target TEXT NOT NULL, state TEXT NOT NULL, queued INTEGER NOT NULL,
+      PRIMARY KEY(store,order_id)
+    );
+    CREATE TRIGGER IF NOT EXISTS confirm_order_change AFTER UPDATE ON records
+    WHEN NEW.type='order' BEGIN
+      UPDATE order_changes SET state=CASE WHEN target=(NEW.payload->>'status')
+        THEN 'confirmed' ELSE 'conflict' END
+      WHERE store=NEW.store AND order_id=NEW.external_id AND state='pending'
+        AND base_version<NEW.version;
+    END;
   `)
   const upsert=db.prepare(`INSERT INTO records VALUES(?,?,?,?,?)
     ON CONFLICT(store,type,external_id) DO UPDATE SET
     version=excluded.version,payload=excluded.payload WHERE excluded.version>records.version`)
   return (path,req,session,input,send)=>{
-    if(path==='/api/v1/sync'){
+    if(path==='/api/v1/sync'||path==='/api/v1/order-changes'){
       const token=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
       const store=token && db.prepare('SELECT id FROM stores WHERE token_hash=?').get(digest(token))
       if(!store) return send(401,{error:'Invalid store key'})
+      if(path==='/api/v1/order-changes'){
+        if(input?.action==='poll'){
+          const changes=db.prepare(`SELECT command AS commandId,order_id AS orderId,
+            base_version AS version,target AS status FROM order_changes
+            WHERE store=? AND state='pending' ORDER BY queued LIMIT 50`).all(store.id)
+          return send(200,{changes})
+        }
+        if(input?.action==='reject' && str(input.commandId)){
+          const result=db.prepare(`UPDATE order_changes SET state='rejected'
+            WHERE store=? AND command=? AND state='pending'`).run(store.id,input.commandId)
+          return send(200,{applied:!!result.changes})
+        }
+        return send(400,{error:'Expected poll or reject'})
+      }
       if(!valid(input)) return send(422,{error:'Invalid snapshot. Check field names, types and version.'})
       const {type,id,version,data}=input
       const result=upsert.run(store.id,type,id,version,JSON.stringify(data))
@@ -66,6 +95,25 @@ module.exports = db=>{
     }
     if(!session) return send(401,{error:'Please sign in again.'})
     const owner=session.user_id
+    if(path==='/api/stores/order-status' && req.method==='POST'){
+      if(!positive(input?.store)||!str(input.orderId)||!positive(input.version)||!str(input.status))
+        return send(400,{error:'Invalid order change.'})
+      const {store,orderId,version,status}=input
+      const row=db.prepare(`SELECT version,payload FROM records JOIN stores ON stores.id=records.store
+        WHERE owner=? AND store=? AND external_id=? AND type='order' AND token_hash IS NOT NULL`)
+        .get(owner,store,orderId)
+      if(!row) return send(404,{error:'Order or active connection not found.'})
+      if(row.version!==version) return send(409,{error:'The website updated this order. Review the new status.'})
+      const data=JSON.parse(row.payload)
+      if(status===data.status || !data.allowedStatuses?.includes(status))
+        return send(422,{error:'This change is not available for this order.'})
+      const result=db.prepare(`INSERT INTO order_changes VALUES(?,?,?,?,?,'pending',?)
+        ON CONFLICT(store,order_id) DO UPDATE SET command=excluded.command,
+        base_version=excluded.base_version,target=excluded.target,state='pending',queued=excluded.queued
+        WHERE order_changes.state!='pending'`).run(store,orderId,crypto.randomUUID(),version,status,Date.now())
+      if(!result.changes) return send(409,{error:'A change is already awaiting website confirmation.'})
+      return send(202,{pending:true})
+    }
     if(path==="/api/stores/report" && req.method==="POST"){
       const result=require("./reports")(db,owner,input||{})
       return result?send(200,result):send(404,{error:"Store not found"})
