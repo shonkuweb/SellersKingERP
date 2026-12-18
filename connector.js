@@ -57,6 +57,10 @@ module.exports = db=>{
     }
     if(!session) return send(401,{error:'Please sign in again.'})
     const owner=session.user_id
+    if(path==="/api/stores/report" && req.method==="POST"){
+      const result=require("./reports")(db,owner,input||{})
+      return result?send(200,result):send(404,{error:"Store not found"})
+    }
     if(path==='/api/stores' && req.method==='GET'){
       return send(200,db.prepare(`SELECT s.id,name,token_hash IS NOT NULL AS active,last_seen,
         count(*) FILTER(WHERE type='stock') AS stock,

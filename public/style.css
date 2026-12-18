@@ -60,3 +60,84 @@ article{padding:18px 0;border-top:1px solid #dde5ef}
 article button{margin-right:16px;font-size:14px}
 article button+button{color:#b12239}
 @media(max-width:960px){body.signed header{flex-wrap:wrap;padding-top:16px}nav{order:3;width:100%;justify-content:space-between}}@media(max-width:400px){.brand{font-size:21px;gap:6px}}
+
+/* Authenticated workspace */
+.signed{background:#f5f7fc}
+.signed header{background:white;z-index:3}
+section{width:min(92%,1440px);margin:34px auto 64px;font-size:14px;font-variant-numeric:tabular-nums}
+section h1{font-size:32px;margin:0}
+section h2{font-size:20px;letter-spacing:-.55px;margin:0}
+section h3{font-size:16px;margin:0;letter-spacing:-.3px}
+section p{margin:5px 0 0;font-size:13px}
+.line{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.heading{margin-bottom:24px;flex-wrap:wrap}
+#filters{flex-wrap:wrap;max-width:100%}
+section select,.search,#filters button{font:inherit;color:#243456;background:#fff;padding:10px 12px;border:1px solid #dce2ee;border-radius:9px;max-width:100%;height:41px}
+section select,#filters button{cursor:pointer;font-weight:500}
+#filters button{color:var(--blue)}
+section select:hover,#filters button:hover,.search:focus{border-color:var(--blue)}
+.search{width:420px;margin-bottom:16px}
+.metrics,.graphs,.lower{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{min-width:0;background:white;padding:22px;border:1px solid #e4e9f2;border-radius:16px;box-shadow:0 2px 5px #1b366104}
+.metric .line{font-weight:500;color:#52617b}
+.symbol{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#e9f0ff;color:#255ef5;flex:none}
+.tone1{background:#e4f8f2;color:#048967}
+.tone2{background:#fff3dc;color:#c7760c}
+.tone3{background:#f0ebff;color:#7751df}
+.metric>b,.graph>b{display:block;font-size:clamp(23px,2.1vw,33px);letter-spacing:-1px;margin-top:16px;overflow-wrap:anywhere}
+.period{margin:27px 0 14px}
+.graphs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.graph>b{font-size:23px;margin-top:6px}
+.chartbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;color:#6e7b94;font-size:11px;margin:20px 0 10px}
+.ticks,.dates{display:flex;justify-content:space-between}
+.ticks{flex-direction:column;text-align:right}
+.dates{grid-column:2}
+.plot{position:relative;height:184px}
+.plot svg,.targets{width:100%;height:100%;position:absolute;inset:0}
+.targets{display:flex}
+.targets button{flex:1;min-width:0}
+.targets button:hover,.targets button:focus-visible{background:#255ef514}
+output,.note,.pager{color:#647085;font-size:12px}
+section .note{font-size:12px;margin:12px 2px 22px}
+.lower{grid-template-columns:minmax(340px,1fr) minmax(0,2fr)}
+.stock{justify-content:space-evenly;flex-wrap:wrap;margin-top:22px}
+.legend{flex:1;min-width:145px;max-width:300px}
+.legend .line{margin:15px 0;font-size:13px}
+.legend b{margin-left:auto}
+.scroll{overflow:auto;margin:18px -22px 0}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
+th,td{padding:15px 18px;border-bottom:1px solid #edf0f6;min-width:95px;max-width:270px;overflow-wrap:anywhere}
+th{background:#f7f9fd;font-weight:550;color:#61718b;white-space:nowrap}
+td:first-child,td:last-child{font-weight:550}
+td:last-child,th:last-child{text-align:right}
+td:last-child,.badge{white-space:nowrap}
+tr:hover td{background:#fafbff}
+.badge{display:inline-block;max-width:190px;overflow-wrap:anywhere;white-space:normal;border-radius:12px;padding:5px 9px;font-size:12px;font-weight:550;text-transform:capitalize}
+.good{color:#08755b;background:#def7ed}
+.bad{color:#b02b40;background:#ffebed}
+.neutral{color:#975b08;background:#fff2d9}
+.latest :is(th,td):nth-child(4),.latest :is(th,td):nth-child(5){display:none}
+.pager{margin-top:18px}
+.pager button:disabled{cursor:default;color:#adb8ca}
+section .empty,.invoice{text-align:center;padding:70px 16px}
+.invoice .symbol{margin:0 auto 20px;width:60px;height:60px;border-radius:18px}
+.invoice svg{width:32px;height:32px}
+.invoice p{font-size:15px;margin-top:10px}
+@media(max-width:1080px){
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lower{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+section{margin-top:24px}
+.graphs{grid-template-columns:1fr}
+.metrics,.graphs,.lower{gap:12px}
+.panel{padding:16px}
+.scroll{margin-inline:-16px}
+.metric .line{align-items:start;flex-direction:column;gap:9px;font-size:13px}
+.metric>b{font-size:21px;margin-top:9px}
+.metric p{font-size:11px}
+section h1{font-size:28px}
+#filters{margin-top:6px}
+section .invoice{padding:58px 16px}
+}

@@ -1,6 +1,6 @@
 # Sellers King ERP
 
-Multi-user ERP with four blank sections and a store connector. For local development use Node 24, run `npm run dev` and open http://127.0.0.1:3000. Run `node test.js` for isolated integration tests.
+Multi-user ERP with a dashboard, inventory, orders, an invoice placeholder and a store connector. For local development use Node 24, run `npm run dev` and open http://127.0.0.1:3000. Run `node test.js` for isolated integration tests.
 
 ## Shared VPS installation
 

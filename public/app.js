@@ -52,6 +52,7 @@ for(const title of ['Dashboard','Inventory','Orders','Invoices']){
     $('section').ariaLabel=title
     $('details').open=false
     document.title=title+' | Sellers King ERP'
+    openView(title)
   }
   $('nav').append(button)
 }

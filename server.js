@@ -25,7 +25,7 @@ db.exec(`
  );
 `)
 const connector = require('./connector')(db)
-const files = {'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/style.css':['style.css','text/css'], '/alpine.svg':['alpine.svg','image/svg+xml']}
+const files = {'/views.js':['views.js','text/javascript'],'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/style.css':['style.css','text/css'], '/alpine.svg':['alpine.svg','image/svg+xml']}
 const digest = token => crypto.createHash('sha256').update(token).digest('hex')
 const profile = db.prepare('SELECT name,email FROM users WHERE id=?')
 const port = Number(process.env.PORT || 3000)
