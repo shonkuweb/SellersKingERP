@@ -43,7 +43,7 @@ function showProfile(user){
   $('summary').ariaLabel='Profile for '+user.name
   $('nav button').click()
 }
-for(const title of ['Dashboard','Inventory','Orders','Invoices']){
+for(const title of ['Dashboard','Inventory','Orders','Customers','Purchases','Reports','Invoices']){
   const button=document.createElement('button')
   button.textContent=title
   button.onclick=()=>{

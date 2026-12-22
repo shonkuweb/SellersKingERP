@@ -65,7 +65,7 @@ const server = http.createServer(async (req,res)=>{
     req.setEncoding('utf8')
     for await(const chunk of req){
       body+=chunk
-      if(body.length>(sync?262144:4096)) return send(413,{error:'Input too long.'})
+      if(body.length>((sync||path==='/api/stores/inventory')?262144:4096)) return send(413,{error:'Input too long.'})
     }
     const input=JSON.parse(body)
     if(sync || path.startsWith('/api/stores')) return connector(path,req,session,input,send)

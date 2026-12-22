@@ -152,3 +152,46 @@ dialog.photo{width:min(680px,94vw)}
 .orderStatus select{display:block;height:34px;margin-top:7px;padding:4px 6px;font-size:12px;max-width:190px}
 .orderStatus small{margin:6px 0 0;font-size:12px}
 .orderStatus .pending{color:#875b08}
+.attention{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin:18px 0;padding:16px 20px;border:1px solid #ffe2af;border-radius:14px;background:#fffbf2}
+.attention b{color:#865209}
+.sales{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.sales .graphs{align-items:start}
+.poActions{display:grid;gap:8px;justify-items:end}
+.poActions button+button{color:#b12239}
+.purchase form{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.purchase label{margin:0;min-width:0}
+.purchase input{width:100%;margin-top:6px}
+.purchase label:first-child,.purchase .line,.purchase [role=alert]{grid-column:1/-1}
+.purchase h2{margin:0}
+.purchase>.line{margin-bottom:20px}
+.primary{padding:12px 20px;color:white;background:var(--blue);border-radius:9px}
+.primary:hover{color:white;background:#194ccf}
+.listing>button{margin-top:12px}
+nav{gap:clamp(12px,1.7vw,26px)}
+@media(max-width:1100px){
+body.signed header{flex-wrap:wrap;padding-top:16px}
+nav{order:3;width:100%;justify-content:space-between;overflow:auto}
+nav button{padding:14px 0}
+}
+@media(max-width:630px){
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 15px}
+nav button{font-size:13px;padding:8px 0}
+.sales h2{font-size:15px}
+.purchase form{grid-template-columns:1fr}
+}
+.stockTools{flex-wrap:wrap;margin:16px 0}
+.stockTools button{border-radius:9px;padding:10px 14px;background:#edf3ff}
+.stockTools button:first-child{background:var(--blue);color:white}
+.stockTools button:disabled{color:#65758e;background:#f1f4f8;cursor:default}
+.stockGrid :is(td,th):first-child{min-width:38px;padding:12px 0 12px 14px}
+.stockGrid input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue);cursor:pointer}
+.stockGrid :is(td,th){min-width:74px;padding:12px}
+.stockGrid .poActions{justify-items:start}
+.stockGrid .poActions button+button{color:#65758e}
+.qty p{font-size:11px;white-space:nowrap}
+.stockEditor{width:min(610px,95vw)}
+.stockEditor select{display:block;width:100%;margin-top:6px;border-radius:8px;padding:10px;border:1px solid #cbd5e1;background:white;font:inherit}
+.stockEditor form{margin-top:16px}
+.stockEditor .preview,.stockEditor label:has(input[type=text]):last-of-type{grid-column:1/-1}
+.history{border-top:1px solid #e4e9f1;padding:12px 0}
+.history p{margin:6px 0 0}

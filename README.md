@@ -1,6 +1,6 @@
 # Sellers King ERP
 
-Multi-user ERP with a dashboard, inventory, orders, an invoice placeholder and a store connector. For local development use Node 24, run `npm run dev` and open http://127.0.0.1:3000. Run `node test.js` for isolated integration tests.
+Multi-user ERP with a dashboard, inventory, orders, customers, purchasing, reports, an invoice placeholder and a store connector. For local development use Node 24, run `npm run dev` and open http://127.0.0.1:3000. Run `node test.js` for isolated integration tests.
 
 ## Shared VPS installation
 
@@ -64,3 +64,13 @@ Verify other sites still respond as before. Create a new ERP profile over HTTPS.
 ## Updates and rollback
 
 Back up the persistent database using a SQLite-aware backup before updates. From the project directory run `git pull --ff-only && docker compose up -d --build --wait erp`. For initial rollback disable only the new proxy route, validate and gracefully reload that proxy, then run `docker compose stop erp`. Keep the volume. Never run global pruning commands. See [operations notes](deploy/README.md).
+
+## Inventory, customers and purchasing
+
+Inventory supports manual products per store, site quantities with local adjustments, and an optional GST percentage per stock record. GST is stored in hundredths of a percentage point. Unset and zero are distinct. These settings do not calculate tax, change existing orders, or update a website. A synced quantity of 8 set to 10 keeps a +2 adjustment. When the website subsequently reports 7, the ERP shows 9. Choose Use website quantity to remove the adjustment. Keep product IDs stable on the website. Avoid creating a manual copy of an item that will later sync.
+
+Select up to 250 records across pages for one atomic batch. Filters, search and tab changes clear selection. Stale edits fail the entire batch. History shows the last 50 local changes per item. Each ERP profile manages its own stores.
+
+Reorder creates one internal purchase per inventory record at a time. The default quantity brings low stock up to six units. Change it before saving as needed. Placing supplier orders and updating website stock after receipt remain manual. Customer order history depends on matching customer IDs within a store. Reports offer 7, 30 and 90 day windows in IST and CSV downloads. Revenue and spend use order status estimates, separated by currency.
+
+For an existing deployment with the default volume, run `git pull --ff-only origin main && bash deploy/update.sh`. The script copies a verified SQLite backup excluding sessions into a private directory under the current user's home, then rebuilds only the ERP service. Keep backups private and manage retention on the host and in the volume.

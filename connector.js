@@ -40,6 +40,7 @@ function timestamp(value){
   return str(value) && /^\d{4}-\d\d-\d\dT.*Z$/.test(value) && Number.isFinite(Date.parse(value))
 }
 module.exports = db=>{
+  const purchase=require("./purchasing")(db)
   db.exec(`
     CREATE TABLE IF NOT EXISTS stores(
       id INTEGER PRIMARY KEY, owner INTEGER NOT NULL REFERENCES users(id),
@@ -65,6 +66,7 @@ module.exports = db=>{
         AND base_version<NEW.version;
     END;
   `)
+  const inventory=require('./inventory')(db,validImage)
   const upsert=db.prepare(`INSERT INTO records VALUES(?,?,?,?,?)
     ON CONFLICT(store,type,external_id) DO UPDATE SET
     version=excluded.version,payload=excluded.payload WHERE excluded.version>records.version`)
@@ -89,12 +91,16 @@ module.exports = db=>{
       }
       if(!valid(input)) return send(422,{error:'Invalid snapshot. Check field names, types and version.'})
       const {type,id,version,data}=input
+      if(type==='stock'&&db.prepare('SELECT 1 FROM stock_settings WHERE store=? AND stock_id=? AND manual=1').get(store.id,id))
+        return send(409,{error:'Reserved ERP identifier'})
       const result=upsert.run(store.id,type,id,version,JSON.stringify(data))
       db.prepare('UPDATE stores SET last_seen=? WHERE id=?').run(Date.now(),store.id)
       return send(200,{applied:!!result.changes})
     }
     if(!session) return send(401,{error:'Please sign in again.'})
     const owner=session.user_id
+    if(path==='/api/stores/inventory'&&req.method==='POST')return inventory(owner,input,send)
+    if(path==="/api/stores/purchase" && req.method==="POST")return purchase(owner,input,send)
     if(path==='/api/stores/order-status' && req.method==='POST'){
       if(!positive(input?.store)||!str(input.orderId)||!positive(input.version)||!str(input.status))
         return send(400,{error:'Invalid order change.'})

@@ -5,3 +5,5 @@
 !public/**
 !Dockerfile
 !reports.js
+!purchasing.js
+!inventory.js
